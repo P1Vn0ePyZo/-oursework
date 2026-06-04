@@ -1,0 +1,42 @@
+CREATE TABLE public.component_types (
+    component_type_id serial4 NOT NULL,
+    name varchar(255) NOT NULL,
+    unit_of_measure varchar(50) NOT NULL,
+    critical_threshold numeric NOT NULL,
+    CONSTRAINT component_types_pkey PRIMARY KEY (component_type_id)
+);
+
+CREATE TABLE public.computers (
+    computer_id serial4 NOT NULL,
+    inventory_number varchar(50) NOT NULL,
+    name varchar(255) NOT NULL,
+    responsible_person varchar(255) NOT NULL,
+    location varchar(255) NOT NULL,
+    CONSTRAINT computers_pkey PRIMARY KEY (computer_id)
+);
+
+CREATE TABLE public.performance_measurements (
+    measurement_id serial4 NOT NULL,
+    component_type_id int4 NOT NULL,
+    computer_id int4 NOT NULL,
+    load_value numeric NOT NULL,
+    measurement_time timestamp NOT NULL,
+    CONSTRAINT performance_measurements_pkey PRIMARY KEY (measurement_id),
+    CONSTRAINT fk_measurement_component_type FOREIGN KEY (component_type_id) REFERENCES public.component_types(component_type_id) ON DELETE CASCADE,
+    CONSTRAINT fk_measurement_computer FOREIGN KEY (computer_id) REFERENCES public.computers(computer_id) ON DELETE CASCADE
+);
+
+INSERT INTO public.component_types (name, unit_of_measure, critical_threshold) VALUES
+('CPU', 'шт', 85.0),
+('GPU', 'шт', 90.0),
+('RAM', 'шт', 80.0);
+
+INSERT INTO public.computers (inventory_number, name, responsible_person, location) VALUES
+('INV-001', 'Workstation-1', 'Иванов Иван Иванович', 'Кабинет 101'),
+('INV-002', 'Workstation-2', 'Петрова Анна Сергеевна', 'Кабинет 102'),
+('INV-003', 'Render-Server', 'Сидоров Алексей Владимирович', 'Серверная A1');
+
+INSERT INTO public.performance_measurements (component_type_id, computer_id, load_value, measurement_time) VALUES
+(1, 1, 45.5, '2024-02-08 10:00:00'),
+(2, 1, 30.2, '2024-02-08 10:00:00'),
+(3, 1, 68.3, '2024-02-08 10:00:00');
